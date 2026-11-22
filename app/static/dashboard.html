@@ -891,6 +891,14 @@ html.hc .hangup{background:#000}
 .lc-controls .btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
 .al-body .lc-controls select{flex:0 0 auto}
 .al-body .lc-controls #alSub{width:100%}
+
+.sw-word{font-size:clamp(26px,5vw,38px);font-weight:900;letter-spacing:.02em;text-align:center;padding:18px 12px;margin:8px 0;border-radius:16px;border:2px dashed var(--accent);background:rgba(37,99,235,.07);word-break:break-word}
+.sw-rules{margin:6px 0 0;padding-left:20px;line-height:1.55}
+.cp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0}
+.cp-grid label,.cp-wide{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}
+.cp-grid input,.cp-grid select,.cp-wide textarea{padding:10px 12px;border-radius:12px;border:1px solid var(--card-border);background:transparent;color:inherit;font:inherit;font-weight:400;min-width:0}
+.cp-wide{margin-top:4px}
+.qr-v{display:flex;gap:10px;align-items:flex-start}
 </style>
 </head>
 <body>
@@ -922,6 +930,7 @@ html.hc .hangup{background:#000}
   <a href="#g-check" data-i18n="j_check">🔎 Check</a>
   <a href="#liveCall">📞 Live call</a>
   <a href="#g-help" data-i18n="j_help">💸 Lost money?</a>
+  <a href="#g-tools">🧰 Tools</a>
   <a href="#g-train">🎯 Practice &amp; alerts</a>
   <a href="#channelCard">📢 Channel</a>
   <a href="#g-map" data-i18n="j_map">🗺️ Map</a>
@@ -1141,6 +1150,36 @@ html.hc .hangup{background:#000}
       <div class="gh-out" id="ghOut" hidden></div>
     </div>
   </section>
+
+  <div class="grp" id="g-tools"><span class="grp-num">🧰</span><div><h2>More protection tools</h2><p>Check a payment QR before you pay, and agree a secret family word that stops voice-copy scams.</p></div></div>
+
+  <div class="live-grid train-grid">
+  <section class="card" id="qrCard" aria-labelledby="qrTitle">
+    <div class="card-head"><h3 id="qrTitle">📷 QR safety check</h3><p>Scanning a QR and entering your PIN always <b>sends</b> money. Check who you are about to pay first.</p></div>
+    <div class="al-body">
+      <div class="lc-controls"><button type="button" class="btn btn-primary" id="qrStart">📷 Scan with camera</button>
+        <label class="btn btn-ghost" style="cursor:pointer">🖼️ Upload QR photo<input type="file" id="qrFile" accept="image/*" hidden></label></div>
+      <video id="qrVideo" playsinline muted hidden style="width:100%;max-height:260px;border-radius:14px;background:#000;object-fit:cover"></video>
+      <div class="lc-controls"><input type="text" id="qrText" placeholder="…or paste the QR text, e.g. upi://pay?pa=name@bank" autocomplete="off" aria-label="QR text"><button type="button" class="btn btn-ghost" id="qrGo">Check</button></div>
+      <label class="dr-voice" style="margin:4px 0 10px"><input type="checkbox" id="qrRecv"> Someone told me this QR is to <b>receive</b> money, a prize, a refund or a job payment</label>
+      <div class="al-out" id="qrOut" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="card" id="safeCard" aria-labelledby="swTitle">
+    <div class="card-head"><h3 id="swTitle">🔑 Family safe word</h3><p>Scammers copy voices and pose as a relative in trouble. A secret word only your family knows stops them.</p></div>
+    <div class="al-body">
+      <div class="sw-word" id="swWord" aria-live="polite">Tap Make word</div>
+      <div class="lc-controls"><button type="button" class="btn btn-primary" id="swMake">🎲 Make a word</button>
+        <button type="button" class="btn btn-ghost" id="swShare">📤 Send to family</button>
+        <button type="button" class="btn btn-ghost" id="swSpeak">🔊 Read aloud</button></div>
+      <ul class="sw-rules"><li>Tell it to family in person or in your family chat, never to a caller.</li>
+        <li>If someone says "I am your son/daughter, I need money now", ask for the safe word.</li>
+        <li>No word, no money. Hang up and call them on their saved number.</li></ul>
+      <p class="ck-hint" style="margin:8px 0 0">The word is saved only in this browser.</p>
+    </div>
+  </section>
+  </div>
 
   <div class="grp" id="g-train"><span class="grp-num">🎯</span><div><h2>Practice and stay alert</h2><p>Train yourself or your parents to say no, and get warned when scams rise in your district.</p></div></div>
 
@@ -2324,6 +2363,93 @@ setInterval(refresh, 4000);
   let taps = [];
   const ft = document.querySelector("footer");
   if (ft) ft.addEventListener("click", () => { const n = Date.now(); taps = taps.filter(t => n - t < 2500).concat(n); if (taps.length >= 5) { taps = []; openOwner(); } });
+})();
+</script>
+
+<script>
+// ── QR safety check, Family safe word ──
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  // ---------- QR safety check ----------
+  let stream = null, scanning = false;
+  const hasBD = "BarcodeDetector" in window;
+  function parseQR(raw) {
+    raw = (raw || "").trim();
+    if (/^upi:\/\//i.test(raw)) {
+      const q = new URLSearchParams(raw.split("?")[1] || "");
+      return {kind: "upi", id: q.get("pa") || "", name: q.get("pn") || "", amount: q.get("am") || "", note: q.get("tn") || ""};
+    }
+    if (/^https?:\/\//i.test(raw) || /^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(raw)) return {kind: "link", id: raw};
+    if (/^[\w.\-]{2,}@[a-z][\w.-]{1,}$/i.test(raw)) return {kind: "upi", id: raw, name: "", amount: "", note: ""};
+    return {kind: "text", id: raw};
+  }
+  async function qrCheck(raw) {
+    const out = $("qrOut"), q = parseQR(raw), recv = $("qrRecv").checked;
+    out.className = "al-out";
+    if (!q.id) { out.textContent = "Scan or paste a QR first."; return; }
+    out.textContent = "Checking…";
+    let lvl = "unknown", n = 0;
+    try {
+      if (q.kind !== "text") {
+        const r = await fetch("/api/check/identifier", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({value: q.id})});
+        if (r.ok) { const j = await r.json(); lvl = j.level; n = j.reports || 0; }
+      }
+    } catch (e) {}
+    let head, cls, tips = [];
+    if (recv) { cls = "bad"; head = "🛑 STOP. Do not scan or enter your PIN."; tips.push("A QR code is only ever used to <b>pay</b>. You never scan or enter a PIN to receive money, a prize, a refund or a job payment."); }
+    else if (lvl === "high") { cls = "bad"; head = "🛑 STOP. Reported many times."; tips.push(`This payee was reported <b>${n}</b> times by other people.`); }
+    else if (lvl === "reported") { cls = "warn"; head = "⚠️ WAIT. Reported before."; tips.push(`Reported <b>${n}</b> time${n > 1 ? "s" : ""}. Confirm who this is before paying.`); }
+    else if (q.kind === "text") { cls = "warn"; head = "⚠️ This is not a payment QR."; tips.push("Do not open or follow anything you cannot read clearly."); }
+    else { cls = "ok"; head = "✅ No reports here yet. Still check the name."; tips.push("No reports does <b>not</b> mean safe. Pay only if the name shown is exactly who you meant to pay."); }
+    if (q.kind === "link") tips.push("This QR opens a website. Do not log in or enter OTP or PIN there.");
+    if (q.amount) tips.push(`The QR asks for <b>₹${esc(q.amount)}</b>. Is that the amount you expected?`);
+    const rows = [q.name && `<li>Name shown: <b>${esc(q.name)}</b></li>`, q.kind === "upi" && `<li>UPI ID: <b>${esc(q.id)}</b></li>`, q.kind === "link" && `<li>Website: <b>${esc(q.id.slice(0, 80))}</b></li>`, q.note && `<li>Note: ${esc(q.note)}</li>`].filter(Boolean).join("");
+    out.innerHTML = `<div style="font-weight:800;font-size:18px;margin-bottom:6px">${head}</div><ul style="margin:0 0 6px;padding-left:20px">${rows}${tips.map(t => `<li>${t}</li>`).join("")}</ul>`;
+    out.className = "al-out" + (cls === "bad" ? " live" : "");
+  }
+  async function decodeFile(f) {
+    if (!hasBD) { $("qrOut").textContent = "This browser cannot read QR photos. Paste the QR text below, or use Chrome on Android."; return; }
+    try {
+      const bmp = await createImageBitmap(f), res = await new BarcodeDetector({formats: ["qr_code"]}).detect(bmp);
+      if (res.length) { $("qrText").value = res[0].rawValue; qrCheck(res[0].rawValue); } else $("qrOut").textContent = "No QR found in that photo. Try a clearer picture.";
+    } catch (e) { $("qrOut").textContent = "Could not read that photo."; }
+  }
+  function stopCam() { scanning = false; if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } $("qrVideo").hidden = true; $("qrStart").textContent = "📷 Scan with camera"; }
+  async function startCam() {
+    if (scanning) { stopCam(); return; }
+    if (!hasBD || !navigator.mediaDevices) { $("qrOut").textContent = "Camera scanning needs Chrome on Android. Upload a QR photo or paste the QR text instead."; return; }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}});
+      const v = $("qrVideo"); v.srcObject = stream; v.hidden = false; await v.play(); scanning = true; $("qrStart").textContent = "⏹ Stop camera";
+      const det = new BarcodeDetector({formats: ["qr_code"]});
+      const tick = async () => { if (!scanning) return; try { const r = await det.detect(v); if (r.length) { const raw = r[0].rawValue; stopCam(); $("qrText").value = raw; qrCheck(raw); return; } } catch (e) {} setTimeout(tick, 250); };
+      tick();
+    } catch (e) { stopCam(); $("qrOut").textContent = "Camera is blocked. Allow the camera for this site, or paste the QR text."; }
+  }
+  $("qrStart").onclick = startCam;
+  $("qrFile").onchange = e => { if (e.target.files[0]) decodeFile(e.target.files[0]); };
+  $("qrGo").onclick = () => qrCheck($("qrText").value);
+  $("qrText").onkeydown = e => { if (e.key === "Enter") qrCheck($("qrText").value); };
+  $("qrRecv").onchange = () => { if ($("qrText").value.trim()) qrCheck($("qrText").value); };
+
+  // ---------- Family safe word ----------
+  const W1 = ["Gulab", "Chai", "Mango", "Tara", "Neem", "Diya", "Kamal", "Moti", "Pahadi", "Sitar", "Nimbu", "Bagh", "Cheeku", "Jalebi", "Patang", "Sarson", "Ganna", "Dhol"];
+  const W2 = ["Nadi", "Chand", "Sher", "Cycle", "Bagicha", "Mela", "Tota", "Ghar", "Khet", "Barish", "Sooraj", "Tarazu", "Ladoo", "Pankha", "Chidiya", "Basant"];
+  const rnd = n => { const a = new Uint32Array(1); (window.crypto || {getRandomValues: x => { x[0] = Math.random() * 4294967296; }}).getRandomValues(a); return a[0] % n; };
+  let word = "";
+  try { word = localStorage.getItem("ss_safeword") || ""; } catch (e) {}
+  const showWord = () => { $("swWord").textContent = word || "Tap Make word"; };
+  $("swMake").onclick = () => { word = `${W1[rnd(W1.length)]} ${W2[rnd(W2.length)]} ${10 + rnd(90)}`; try { localStorage.setItem("ss_safeword", word); } catch (e) {} showWord(); };
+  $("swShare").onclick = () => {
+    if (!word) { $("swMake").click(); }
+    const m = `🔑 Our family safe word is: ${word}\nIf anyone calls or messages saying they are one of us in trouble and need money, ask for this word. No word, no money. Hang up and call us on our saved number. Never say it to a caller who contacted you first. Delete this message after you remember it.`;
+    window.open("https://wa.me/?text=" + encodeURIComponent(m), "_blank", "noopener");
+  };
+  $("swSpeak").onclick = () => { if (!word || !window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(word); u.lang = "en-IN"; u.rate = .7; speechSynthesis.speak(u); };
+  showWord();
+
 })();
 </script>
 </body>
