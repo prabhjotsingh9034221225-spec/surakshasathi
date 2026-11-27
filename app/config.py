@@ -54,6 +54,14 @@ class Settings:
     # --- LLM (optional) ---
     anthropic_api_key: str = field(default_factory=lambda: _env("ANTHROPIC_API_KEY"))
     anthropic_model: str = field(default_factory=lambda: _env("ANTHROPIC_MODEL", "claude-sonnet-5-5"))
+    # Free / any OpenAI-compatible provider (Groq, Cerebras, OpenRouter...). Used when no Anthropic key is set.
+    llm_api_key: str = field(default_factory=lambda: _env("LLM_API_KEY"))
+    llm_base_url: str = field(default_factory=lambda: _env("LLM_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/"))
+    llm_model: str = field(default_factory=lambda: _env("LLM_MODEL", "llama-3.3-70b-versatile"))
+
+    @property
+    def llm_enabled(self) -> bool:
+        return bool(self.anthropic_api_key or self.llm_api_key)
 
     # --- WhatsApp: console | meta | twilio ---
     whatsapp_provider: str = field(default_factory=lambda: _env("WHATSAPP_PROVIDER", "console").lower())

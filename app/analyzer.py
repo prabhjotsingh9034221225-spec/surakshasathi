@@ -85,7 +85,7 @@ def analyze(text: str, lang: str | None = None, *, online: bool = True, use_llm:
     used_llm = False
     llm_verdict = None
     borderline = 10 <= score < 75 or (links and score < 60) or (score == 0 and len(text.split()) >= 12)
-    if use_llm and online and borderline and settings.anthropic_api_key:
+    if use_llm and online and borderline and settings.llm_enabled:
         hints = ", ".join(sorted(set(categories))) or "none"
         llm_verdict = llm.classify(text, lang, hints)
         if llm_verdict:

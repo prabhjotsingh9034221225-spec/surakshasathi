@@ -127,3 +127,27 @@ def test_digest_broadcast_once_per_day():
     s = S()
     assert channel.broadcast_digest(s)["sent"] >= 1
     assert channel.broadcast_digest(s)["already_sent_today"] == 1
+
+
+def test_free_openai_compatible_llm_path(monkeypatch):
+    import io, json as _j
+    from app import llm
+    from app.config import settings
+    monkeypatch.setattr(settings, "anthropic_api_key", "")
+    monkeypatch.setattr(settings, "llm_api_key", "k")
+    seen = {}
+
+    class R(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def fake(req, timeout=0):
+        seen["body"] = _j.loads(req.data.decode()); seen["auth"] = req.headers.get("Authorization")
+        return R(_j.dumps({"choices": [{"message": {"content": 'x {"verdict":"scam","risk":91,"category":"otp_theft","reason":"r"} y'}}]}).encode())
+
+    monkeypatch.setattr("urllib.request.urlopen", fake)
+    v = llm.classify("Share your OTP 482913 now", "en")
+    assert v and v.verdict == "scam" and v.risk == 91
+    assert "482913" not in seen["body"]["messages"][1]["content"] and seen["auth"] == "Bearer k"
+    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: (_ for _ in ()).throw(OSError("down")))
+    assert llm.classify("hi", "en") is None

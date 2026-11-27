@@ -100,7 +100,7 @@ def health() -> dict:
     return {
         "status": "ok",
         "whatsapp_provider": type(whatsapp.get_sender()).__name__,
-        "llm_enabled": bool(settings.anthropic_api_key),
+        "llm_enabled": settings.llm_enabled,
         "link_checker": "google-safe-browsing" if settings.safe_browsing_key else "heuristics-only",
         "demo_mode": settings.demo_mode,
         "whatsapp_number": settings.whatsapp_public_number,
@@ -184,7 +184,7 @@ def api_status() -> dict:
         "version": app.version,
         "uptime_seconds": int(time.time() - STARTED),
         "database": db,
-        "ai_explanations": bool(settings.anthropic_api_key),
+        "ai_explanations": settings.llm_enabled,
         "link_checker": "google-safe-browsing" if settings.safe_browsing_key else "heuristics-only",
         "demo_mode": settings.demo_mode,
     }
