@@ -67,7 +67,7 @@ def _classify_openai_compatible(text: str, lang: str, hints: str) -> LLMVerdict 
     body = json.dumps({"model": settings.llm_model, "max_tokens": 300, "temperature": 0,
                        "messages": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}]}).encode()
     req = urllib.request.Request(settings.llm_base_url + "/chat/completions", data=body, method="POST",
-                                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {settings.llm_api_key}"})
+                                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {settings.llm_api_key}", "User-Agent": "SurakshaSathi/1.0", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=12) as r:
         out = json.loads(r.read().decode())
     return _parse(out["choices"][0]["message"]["content"])

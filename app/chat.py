@@ -7,10 +7,12 @@ Digits are removed before anything is sent to an outside AI provider.
 from __future__ import annotations
 
 import json
+import logging
 import re
 
 from .config import settings
 
+log = logging.getLogger("surakshasathi.chat")
 LANG_NAMES = {"en": "English", "hi": "Hindi (Devanagari)", "pa": "Punjabi (Gurmukhi)"}
 
 SYSTEM = """You are SurakshaSathi AI, a friendly, knowledgeable assistant like ChatGPT or Claude. You can help with any everyday question (explanations, writing, translation, study help, how-to, general health and money information, technology). You are an expert in scams and online safety for people in India, especially elderly and first-time internet users.
@@ -103,7 +105,7 @@ def stream(messages: list[dict], lang: str | None = None):
                 body = json.dumps({"model": settings.llm_model, "max_tokens": 900, "temperature": 0.5, "stream": True,
                                    "messages": [{"role": "system", "content": sys_prompt}] + convo}).encode()
                 req = urllib.request.Request(settings.llm_base_url + "/chat/completions", data=body, method="POST",
-                                             headers={"Content-Type": "application/json", "Authorization": f"Bearer {settings.llm_api_key}"})
+                                             headers={"Content-Type": "application/json", "Authorization": f"Bearer {settings.llm_api_key}", "User-Agent": "SurakshaSathi/1.0", "Accept": "application/json"})
                 with urllib.request.urlopen(req, timeout=30) as r:
                     for raw in r:
                         line = raw.decode("utf-8", "ignore").strip()
@@ -119,8 +121,8 @@ def stream(messages: list[dict], lang: str | None = None):
                         if piece:
                             got = True
                             yield piece
-        except Exception:
-            pass
+        except Exception as e:
+            log.warning("chat LLM call failed: %s: %s", type(e).__name__, str(e)[:200])
     if not got:
         yield reply(messages, lang)["reply"]
 
@@ -144,10 +146,11 @@ def _llm(messages: list[dict], lang: str, hints: str) -> str | None:
         body = json.dumps({"model": settings.llm_model, "max_tokens": 900, "temperature": 0.5,
                            "messages": [{"role": "system", "content": sys_prompt}] + convo}).encode()
         req = urllib.request.Request(settings.llm_base_url + "/chat/completions", data=body, method="POST",
-                                     headers={"Content-Type": "application/json", "Authorization": f"Bearer {settings.llm_api_key}"})
+                                     headers={"Content-Type": "application/json", "Authorization": f"Bearer {settings.llm_api_key}", "User-Agent": "SurakshaSathi/1.0", "Accept": "application/json"})
         with urllib.request.urlopen(req, timeout=15) as r:
             return json.loads(r.read().decode())["choices"][0]["message"]["content"].strip() or None
-    except Exception:
+    except Exception as e:
+        log.warning("chat LLM call failed: %s: %s", type(e).__name__, str(e)[:200])
         return None
 
 
