@@ -835,6 +835,17 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 /* ── Map full width + live reports / top scams section ── */
 .map-single{display:block}
 .map-single #map{height:460px}
+.in-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.in-tab{border:1px solid var(--line,#dbe4f5);background:rgba(255,255,255,.7);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.in-tab[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.in-out{border:1px solid var(--line,#dbe4f5);border-radius:14px;padding:16px;background:rgba(255,255,255,.6)}
+.in-out h4{margin:0 0 8px;font-size:17px}.in-out ol{margin:8px 0 12px;padding-left:20px;line-height:1.6}
+.in-act{display:flex;flex-wrap:wrap;gap:8px}
+.in-act a{display:inline-block;background:var(--accent);color:#fff !important;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px}
+.in-act a.alt{background:transparent;color:var(--accent) !important;border:1px solid var(--accent)}
+.in-myth{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:16px}
+.in-myth div{border-radius:12px;padding:12px 14px;background:rgba(198,40,40,.07);font-size:14px;line-height:1.5}
+.in-myth b{display:block;margin-bottom:4px}
 .live-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:860px){.live-grid{grid-template-columns:1fr}}
 .live-grid .feed{max-height:380px;overflow:auto}
@@ -931,6 +942,7 @@ footer .privacy ul{margin:10px 0 0 20px;display:grid;gap:8px;line-height:1.5}
 .dr-fb{min-height:24px;font-weight:600;margin-bottom:10px;line-height:1.45}
 .dr-score{font-size:46px;font-weight:900;margin:4px 0}
 .al-out{padding:12px 14px;border-radius:12px;border:1px dashed var(--card-border);white-space:pre-wrap;line-height:1.5;min-height:48px;margin:6px 0 12px}
+#qrOut:empty::before{content:none}
 .al-out:empty::before{content:"Type your district and tap Preview to see what an alert looks like.";opacity:.6}
 .al-out.live{border-style:solid;border-color:#dc2626;background:rgba(220,38,38,.08)}
 html.hc .hangup{background:#000}
@@ -1215,8 +1227,8 @@ html.hc .hangup{background:#000}
         <label class="btn btn-ghost" style="cursor:pointer">🖼️ Upload QR photo<input type="file" id="qrFile" accept="image/*" hidden></label></div>
       <video id="qrVideo" playsinline muted hidden style="width:100%;max-height:260px;border-radius:14px;background:#000;object-fit:cover"></video>
       <div class="lc-controls"><input type="text" id="qrText" placeholder="…or paste the QR text, e.g. upi://pay?pa=name@bank" autocomplete="off" aria-label="QR text"><button type="button" class="btn btn-ghost" id="qrGo">Check</button></div>
-      <label class="dr-voice" style="margin:4px 0 10px"><input type="checkbox" id="qrRecv"> Someone told me this QR is to <b>receive</b> money, a prize, a refund or a job payment</label>
-      <div class="al-out" id="qrOut" role="status" aria-live="polite"></div>
+      <label class="dr-voice" style="margin:4px 0 10px;display:block;font-weight:600"><input type="checkbox" id="qrRecv" style="margin-right:8px"> Someone told me this QR is to <b>receive</b> money, a prize, a refund or a job payment</label>
+      <div class="al-out" id="qrOut" data-noplaceholder role="status" aria-live="polite"></div>
     </div>
   </section>
 
@@ -1231,6 +1243,28 @@ html.hc .hangup{background:#000}
         <li>If someone says "I am your son/daughter, I need money now", ask for the safe word.</li>
         <li>No word, no money. Hang up and call them on their saved number.</li></ul>
       <p class="ck-hint" style="margin:8px 0 0">The word is saved only in this browser.</p>
+    </div>
+  </section>
+
+  <section class="card" id="indiaCard" aria-labelledby="inTitle" style="grid-column:1/-1">
+    <div class="card-head"><h3 id="inTitle">🇮🇳 Who do I call? (India)</h3><p>Pick what happened. We show the official helpline or portal and the steps to follow.</p></div>
+    <div class="card-body" style="padding:0 24px 24px">
+      <div class="in-tabs" role="group" aria-label="What happened">
+        <button type="button" class="in-tab" data-k="money" aria-pressed="true">💸 I lost money</button>
+        <button type="button" class="in-tab" data-k="call" aria-pressed="false">📞 Fraud call / SMS / WhatsApp</button>
+        <button type="button" class="in-tab" data-k="sim" aria-pressed="false">📱 SIMs in my name</button>
+        <button type="button" class="in-tab" data-k="lost" aria-pressed="false">🔒 Phone lost or stolen</button>
+        <button type="button" class="in-tab" data-k="aadhaar" aria-pressed="false">🪪 Aadhaar misuse</button>
+        <button type="button" class="in-tab" data-k="bank" aria-pressed="false">🏦 Bank won't help</button>
+        <button type="button" class="in-tab" data-k="threat" aria-pressed="false">🚨 Threatened / in danger</button>
+      </div>
+      <div class="in-out" id="inOut" role="status" aria-live="polite"></div>
+      <div class="in-myth" aria-label="Digital arrest and other myths">
+        <div><b>"Digital arrest" does not exist</b>No police, CBI, ED or court arrests or interrogates anyone over a video call, or asks you to pay to "settle" a case.</div>
+        <div><b>Nobody needs your OTP</b>Banks, UPI apps, delivery staff and officials never ask for your OTP, PIN or CVV.</div>
+        <div><b>Receiving money needs no PIN</b>If someone asks you to scan a QR or enter your PIN to "receive" money, you are about to send it.</div>
+        <div><b>KYC by link is fake</b>Banks, electricity boards and gas agencies do not ask you to update KYC or pay a bill through a link or an APK file.</div>
+      </div>
     </div>
   </section>
   </div>
@@ -2639,6 +2673,29 @@ setInterval(refreshDistrictScams, 30000);
   $("swSpeak").onclick = () => { if (!word || !window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(word); u.lang = "en-IN"; u.rate = .7; speechSynthesis.speak(u); };
   showWord();
 
+})();
+
+(function(){
+  const IN = {
+    money:{t:"I lost money in a fraud",st:["Call <b>1930</b> (National Cyber Crime Helpline) right away. The first hour matters most.","Report at cybercrime.gov.in with screenshots, the sender's number and the transaction ID.","Tell your bank or UPI app at once and ask them to hold or reverse the payment.","Keep all messages until your complaint is filed."],a:[["📞 Call 1930","tel:1930"],["Report online","https://cybercrime.gov.in","alt"]]},
+    call:{t:"Fraud call, SMS or WhatsApp number",st:["Do not reply, click or call back. Take a screenshot.","Report the number or message on <b>Chakshu</b> (Sanchar Saathi) so the Department of Telecommunications can act on it.","Block the sender. In WhatsApp, tap the sender, then Report and Block."],a:[["Report on Chakshu","https://sancharsaathi.gov.in/sfc/"]]},
+    sim:{t:"Check mobile connections in your name",st:["Open Sanchar Saathi and use the option that shows the mobile connections issued on your ID.","Mark any number you do not use or do not recognise as not required or not mine.","Do this every few months, as scammers misuse SIMs taken on other people's documents."],a:[["Open Sanchar Saathi","https://sancharsaathi.gov.in"]]},
+    lost:{t:"Phone lost or stolen",st:["Block the handset on Sanchar Saathi using its IMEI number (dial *#06# on a working phone, or check the box or bill).","File a police complaint and keep the copy.","Ask your operator to block the SIM, and lock your UPI apps through your bank."],a:[["Block on Sanchar Saathi","https://sancharsaathi.gov.in"]]},
+    aadhaar:{t:"Aadhaar misuse or lost Aadhaar",st:["Call the UIDAI helpline <b>1947</b>.","Lock your biometrics and check your Aadhaar authentication history on the UIDAI site.","Never share OTPs received for Aadhaar."],a:[["📞 Call 1947","tel:1947"],["UIDAI website","https://uidai.gov.in","alt"]]},
+    bank:{t:"Bank is not resolving your complaint",st:["Write to your bank's grievance officer first and keep the complaint number.","If there is no reply in 30 days, or you are not satisfied, complain to the RBI Ombudsman online.","Report fast: the sooner a fraud is reported, the better your chance of recovering money."],a:[["RBI complaint portal","https://cms.rbi.org.in"],["Report at cybercrime.gov.in","https://cybercrime.gov.in","alt"]]},
+    threat:{t:"Someone is threatening you or you feel unsafe",st:["Hang up. Real officers never demand money or secrecy.","Call <b>112</b> (emergency) if you are in danger.","Tell a family member now, and report the number on 1930."],a:[["📞 Call 112","tel:112"],["📞 Call 1930","tel:1930","alt"]]}
+  };
+  const out=document.getElementById("inOut"); if(!out) return;
+  function show(k){
+    const d=IN[k]; out.replaceChildren();
+    const h=document.createElement("h4"); h.textContent=d.t; out.append(h);
+    const ol=document.createElement("ol"); d.st.forEach(x=>{const li=document.createElement("li"); li.innerHTML=x; ol.append(li);}); out.append(ol);
+    const act=document.createElement("div"); act.className="in-act";
+    d.a.forEach(x=>{const a=document.createElement("a"); a.textContent=x[0]; a.href=x[1]; if(x[1].startsWith("http")){a.target="_blank"; a.rel="noopener";} if(x[2]) a.className=x[2]; act.append(a);}); out.append(act);
+    document.querySelectorAll(".in-tab").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===k)));
+  }
+  document.querySelectorAll(".in-tab").forEach(b=>b.addEventListener("click",()=>show(b.dataset.k)));
+  show("money");
 })();
 </script>
 </body>
