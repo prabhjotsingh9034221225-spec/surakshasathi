@@ -462,15 +462,6 @@ def api_heatmap(days: int = Query(30, ge=1, le=365)) -> list[dict]:
     return out
 
 
-@app.get("/api/district-scams")
-def api_district_scams(days: int = Query(30, ge=1, le=365)) -> list[dict]:
-    from .intel import K_ANON
-    out = []
-    for row in storage.district_scams(days, min_reports=K_ANON):
-        out.append({**row, "state": geo.state_of(row["district"])})
-    return out
-
-
 @app.get("/api/reports/recent")
 def api_recent(limit: int = Query(15, ge=1, le=50)) -> list[dict]:
     return storage.recent_reports(limit)

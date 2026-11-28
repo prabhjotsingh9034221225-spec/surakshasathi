@@ -205,24 +205,6 @@ def heatmap(since_days: int = 30) -> list[dict[str, Any]]:
         return out
 
 
-def district_scams(since_days: int = 30, districts: int = 12, per_district: int = 3, min_reports: int = 5) -> list[dict[str, Any]]:
-    """Top scam types per district. Districts with fewer than `min_reports` reports are withheld (k-anonymity)."""
-    cutoff = time.time() - since_days * 86400
-    with connect() as c:
-        rows = c.execute(
-            "SELECT district, COUNT(*) n FROM reports WHERE ts>=? AND verdict!='safe' AND district IS NOT NULL GROUP BY district HAVING n>=? ORDER BY n DESC LIMIT ?",
-            (cutoff, min_reports, districts),
-        ).fetchall()
-        out = []
-        for r in rows:
-            cats = c.execute(
-                "SELECT category, COUNT(*) n FROM reports WHERE ts>=? AND district=? AND verdict!='safe' GROUP BY category ORDER BY n DESC LIMIT ?",
-                (cutoff, r["district"], per_district),
-            ).fetchall()
-            out.append({"district": r["district"], "count": r["n"], "scams": [{"category": x["category"], "count": x["n"]} for x in cats]})
-        return out
-
-
 def recent_reports(limit: int = 15) -> list[dict[str, Any]]:
     with connect() as c:
         return [
