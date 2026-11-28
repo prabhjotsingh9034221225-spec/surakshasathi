@@ -886,6 +886,35 @@ body:not(.focus-view) main>.home-hide{display:none!important}
 .cb-msg{color:#f5f5f7}.cb-msg.bot{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.14)}
 .cb-note{color:#a1a1a6}.cb-chips button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:#64b5ff}
 .cb-form{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1)}.cb-form input{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:#f5f5f7}}
+.fv-gone{display:none!important}
+.fam-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.fam-box{border:1px solid var(--line,#dbe4f5);border-radius:16px;padding:16px;background:rgba(255,255,255,.6)}
+.fam-box h4{margin:0 0 6px;font-size:17px}.fam-box p{margin:0 0 10px;font-size:14px;opacity:.8;line-height:1.5}
+.fam-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.fam-row input{flex:1 1 130px;min-width:0;border:1px solid var(--line,#cbd5e1);border-radius:10px;padding:10px;font:inherit;font-size:15px}
+.fam-btn{border:0;border-radius:10px;background:var(--accent);color:#fff !important;font:inherit;font-weight:700;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-block}
+.fam-btn.alt{background:transparent;color:var(--accent) !important;border:1px solid var(--accent)}
+.fam-rel{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(37,99,235,.07);margin-top:8px}
+.fam-rel b{font-size:15px}.fam-rel small{display:block;opacity:.7}
+.fam-stat{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.fam-stat div{flex:1 1 90px;border-radius:12px;padding:10px;text-align:center;background:rgba(37,99,235,.07)}
+.fam-stat b{display:block;font-size:24px}
+.askfam{margin-top:12px}
+.launch-grid .act.special{background:linear-gradient(135deg,rgba(10,132,255,.16),rgba(255,255,255,.7));border-color:var(--accent)}
+.el{position:fixed;inset:0;z-index:2000;display:none;flex-direction:column;gap:16px;padding:20px;overflow:auto;background:linear-gradient(160deg,#eaf3ff,#fff 60%);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Noto Sans Devanagari","Segoe UI",system-ui,sans-serif}
+.el.open{display:flex}
+.el-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.el-top h2{margin:0;font-size:30px;color:#0b2a5b}
+.el-top button{border:1px solid #0a63d6;background:#fff;color:#0a63d6;border-radius:999px;padding:10px 18px;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+.el-big{border:0;border-radius:28px;color:#fff;font:inherit;font-size:30px;font-weight:800;padding:28px 20px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:14px;text-decoration:none;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.18)}
+.el-big small{display:block;font-size:19px;font-weight:600;opacity:.92}
+.el-speak{background:linear-gradient(180deg,#2b95ff,#0a63d6)}
+.el-help{background:linear-gradient(180deg,#ff6b6b,#d32f2f)}
+.el-fam{background:linear-gradient(180deg,#34c759,#1f9d45)}
+.el-res{border-radius:24px;padding:22px;font-size:28px;line-height:1.45;font-weight:700;display:none}
+.el-res.scam{display:block;background:#ffe3e3;color:#9b1c1c}.el-res.suspicious{display:block;background:#fff1d6;color:#8a5200}.el-res.safe{display:block;background:#dff6e4;color:#146c2e}.el-res.info{display:block;background:#e8f0fe;color:#0b2a5b}
+.el-txt{width:100%;border:2px solid #0a63d6;border-radius:20px;padding:16px;font:inherit;font-size:22px;min-height:110px;resize:vertical}
+.el-langs{display:flex;gap:8px}.el-langs button{font-size:16px;padding:8px 14px}
 .live-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:860px){.live-grid{grid-template-columns:1fr}}
 .live-grid .feed{max-height:380px;overflow:auto}
@@ -1035,6 +1064,7 @@ html.hc .hangup{background:#000}
   <a href="/?only=g-check" target="_blank" rel="noopener" data-only="g-check" data-i18n="j_check">🔎 Check</a>
   <a href="/?only=liveCall" target="_blank" rel="noopener" data-only="liveCall">📞 Live call</a>
   <a href="/?only=g-help" target="_blank" rel="noopener" data-only="g-help" data-i18n="j_help">💸 Lost money?</a>
+  <a href="/?only=g-family" target="_blank" rel="noopener" data-only="g-family">👨‍👩‍👧 Family</a>
   <a href="/?only=g-tools" target="_blank" rel="noopener" data-only="g-tools">🧰 Tools</a>
   <a href="/?only=g-train" target="_blank" rel="noopener" data-only="g-train">🎯 Practice &amp; alerts</a>
   <a href="/?only=channelCard" target="_blank" rel="noopener" data-only="channelCard">📢 Channel</a>
@@ -1231,6 +1261,7 @@ html.hc .hangup{background:#000}
     <h2 id="lnTitle">Explore SurakshaSathi</h2>
     <p>Each tool opens in its own tab, so you only see what you need.</p>
     <div class="launch-grid">
+      <a class="act special" href="/?only=g-family" target="_blank" rel="noopener"><span class="act-ico">👨‍👩‍👧</span><b>Family assistance</b><span>Family circle, ask-my-family, and an Elder mode for parents.</span></a>
       <a class="act" href="/?only=liveCall" target="_blank" rel="noopener"><span class="act-ico">📞</span><b>Live Call Shield</b><span>Listen to a suspicious call and get told when to hang up.</span></a>
       <a class="act" href="/?only=g-help" target="_blank" rel="noopener"><span class="act-ico">💸</span><b>I already lost money</b><span>Step-by-step help for the first hour, with ready-made letters.</span></a>
       <a class="act" href="/?only=g-tools" target="_blank" rel="noopener"><span class="act-ico">🧰</span><b>Protection tools</b><span>QR safety check, family safe word and India helplines.</span></a>
@@ -1325,6 +1356,35 @@ html.hc .hangup{background:#000}
         <div><b>Nobody needs your OTP</b>Banks, UPI apps, delivery staff and officials never ask for your OTP, PIN or CVV.</div>
         <div><b>Receiving money needs no PIN</b>If someone asks you to scan a QR or enter your PIN to "receive" money, you are about to send it.</div>
         <div><b>KYC by link is fake</b>Banks, electricity boards and gas agencies do not ask you to update KYC or pay a bill through a link or an APK file.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="g-family" aria-labelledby="famTitle" style="grid-column:1/-1;margin-top:16px;scroll-margin-top:110px">
+    <div class="card-head"><h3 id="famTitle">👨‍👩‍👧 Family assistance</h3><p>Protect your parents and grandparents together. Everything here is saved only in this browser, not on our server.</p></div>
+    <div class="card-body" style="padding:0 24px 24px">
+      <div class="fam-grid">
+        <div class="fam-box">
+          <h4>1. My family circle</h4>
+          <p>Add up to 3 relatives who should know when a scam shows up.</p>
+          <div class="fam-row"><input id="famName" type="text" placeholder="Name (e.g. Papa)" maxlength="30" aria-label="Relative name"><input id="famNum" type="tel" placeholder="WhatsApp number" maxlength="15" aria-label="Relative WhatsApp number"><button class="fam-btn" id="famAdd" type="button">Add</button></div>
+          <div id="famList"></div>
+          <div class="fam-row" style="margin-top:14px"><button class="fam-btn" id="famAlert" type="button">📣 Send scam alert to my family</button></div>
+          <p id="famAlertNote" style="margin:6px 0 0;font-size:13px"></p>
+        </div>
+        <div class="fam-box">
+          <h4>2. This week's summary</h4>
+          <p>What this device checked and caught in the last 7 days.</p>
+          <div class="fam-stat"><div><b id="famChecked">0</b>checked</div><div><b id="famScams">0</b>scams caught</div><div><b id="famSusp">0</b>suspicious</div></div>
+          <p id="famTop" style="margin:0 0 10px">No checks yet.</p>
+          <button class="fam-btn alt" id="famSend" type="button">Send summary to family</button>
+        </div>
+        <div class="fam-box">
+          <h4>3. Elder mode for parents</h4>
+          <p>A simple screen with big buttons, Hindi first, that talks. Your parent can speak or paste a message and hear if it is safe.</p>
+          <button class="fam-btn" id="famElder" type="button" style="font-size:17px">🧓 Open Elder mode</button>
+          <p style="margin:12px 0 0;font-size:13px">Tip: add this page to the phone home screen for your parent. Use <b>/?elder=1</b> to open straight into Elder mode.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -2650,6 +2710,16 @@ setInterval(refreshDistrictScams, 30000);
 })();
 </script>
 
+
+<div class="el" id="elder" role="dialog" aria-label="Elder mode" aria-modal="true">
+  <div class="el-top"><h2 id="elTitle">सुरक्षा साथी</h2><div class="el-langs"><button type="button" data-l="hi">हिन्दी</button><button type="button" data-l="pa">ਪੰਜਾਬੀ</button><button type="button" data-l="en">English</button><button type="button" id="elClose">✕</button></div></div>
+  <button class="el-big el-speak" id="elSpeak" type="button">🎤 <span id="elSpeakT">बोलकर जाँचें</span></button>
+  <textarea class="el-txt" id="elTxt" aria-label="Message to check"></textarea>
+  <button class="el-big el-speak" id="elCheck" type="button" style="background:linear-gradient(180deg,#5ac8fa,#0a84ff)">🔎 <span id="elCheckT">मैसेज जाँचें</span></button>
+  <div class="el-res" id="elRes" role="status" aria-live="assertive"></div>
+  <a class="el-big el-help" id="elHelp" href="tel:1930">🆘 <span><span id="elHelpT">पैसे चले गए? 1930 पर कॉल करें</span></span></a>
+  <a class="el-big el-fam" id="elFam" href="#">📞 <span id="elFamT">परिवार को कॉल करें</span></a>
+</div>
 <script>
 // ── QR safety check, Family safe word ──
 (() => {
@@ -2767,6 +2837,8 @@ setInterval(refreshDistrictScams, 30000);
   const keep = [top];
   if (top.classList.contains("grp")) { let n = top.nextElementSibling; while (n && !n.classList.contains("grp") && !(id === "g-live" && n.id)) { keep.push(n); n = n.nextElementSibling; } }
   keep.forEach(k => k.classList.add("fv-keep"));
+  if (top !== el && !top.classList.contains("grp")) { for (let n = el; n && n !== top; n = n.parentElement) { [...n.parentElement.children].forEach(c => { if (c !== n) c.classList.add("fv-gone"); }); } }
+  if (id !== "g-family") { const f = document.getElementById("g-family"); if (f) f.classList.add("fv-gone"); }
   document.body.classList.add("focus-view");
   const bar = document.createElement("div"); bar.className = "fv-bar fv-keep";
   const back = document.createElement("a"); back.href = "/"; back.textContent = "← Open the full site";
@@ -2825,6 +2897,106 @@ setInterval(refreshDistrictScams, 30000);
   function toggle(o){ pn.classList.toggle("open",o); fab.style.display=o?"none":""; if(o) setTimeout(()=>inp.focus(),50); }
   fab.addEventListener("click",()=>toggle(true)); x.addEventListener("click",()=>toggle(false));
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") toggle(false); });
+})();
+
+(function(){
+  const LS=(k,v)=>{try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)||"null"); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; }};
+  const phone=n=>{n=String(n||"").replace(/\D/g,""); if(n.length===10) n="91"+n; return n.length>=11&&n.length<=14?n:"";};
+  const wa=(n,t)=>"https://wa.me/"+(n||"")+"?text="+encodeURIComponent(t);
+  const rels=()=>LS("ss_family")||[], hist=()=>LS("ss_hist")||[];
+  let last=null;
+  // remember every check made on this device
+  const of=window.fetch;
+  window.fetch=async function(u,o){
+    const r=await of.apply(this,arguments);
+    try{
+      const url=typeof u==="string"?u:u.url;
+      if(/\/api\/(analyze|check\/link)$/.test(url)&&o&&typeof o.body==="string"){
+        const b=JSON.parse(o.body); r.clone().json().then(j=>{
+          if(!j||!j.verdict) return; last={text:b.text||b.url||"",verdict:j.verdict,cats:j.categories||[]};
+          const h=hist(); h.push({t:Date.now(),v:j.verdict,c:(j.categories||[])[0]||""}); LS("ss_hist",h.slice(-200)); renderSummary(); addAsk();
+        }).catch(()=>{});
+      }
+    }catch(e){}
+    return r;
+  };
+  // ---- family circle
+  const $=id=>document.getElementById(id);
+  function renderList(){
+    const box=$("famList"); if(!box) return; box.replaceChildren();
+    rels().forEach((r,i)=>{
+      const d=document.createElement("div"); d.className="fam-rel";
+      const l=document.createElement("div"); const b=document.createElement("b"); b.textContent=r.name; const sm=document.createElement("small"); sm.textContent="+"+r.num; l.append(b,sm);
+      const x=document.createElement("button"); x.type="button"; x.className="fam-btn alt"; x.textContent="Remove"; x.addEventListener("click",()=>{const a=rels(); a.splice(i,1); LS("ss_family",a); renderList();});
+      d.append(l,x); box.append(d);
+    });
+  }
+  const alertText=()=> last&&last.verdict!=="safe"
+    ? "⚠️ Scam alert from SurakshaSathi: someone sent me this message and it looks like a scam. Do not click or reply, and never share an OTP.\n\n\""+last.text.slice(0,300)+"\"\n\nIf money is lost, call 1930."
+    : "⚠️ Scam alert: fake KYC, 'digital arrest' calls, prize/lottery links and QR 'to receive money' are going around. Never share your OTP or PIN. If money is lost, call 1930 at once. Check messages on SurakshaSathi.";
+  function sendTo(list,text,noteEl){
+    if(!list.length){ if(noteEl) noteEl.textContent="Add a relative first."; return; }
+    window.open(wa(list[0].num,text),"_blank","noopener");
+    if(noteEl) noteEl.textContent=list.length>1?"Opened WhatsApp for "+list[0].name+". Tap the buttons below for the others.":"Opened WhatsApp for "+list[0].name+".";
+    if(list.length>1){ const note=noteEl; list.slice(1).forEach(r=>{const a=document.createElement("a"); a.className="fam-btn alt"; a.style.marginLeft="6px"; a.textContent=r.name; a.href=wa(r.num,text); a.target="_blank"; a.rel="noopener"; note.append(" ",a);}); }
+  }
+  function renderSummary(){
+    if(!$("famChecked")) return; const w=hist().filter(x=>Date.now()-x.t<7*864e5);
+    $("famChecked").textContent=w.length; $("famScams").textContent=w.filter(x=>x.v==="scam").length; $("famSusp").textContent=w.filter(x=>x.v==="suspicious").length;
+    const c={}; w.filter(x=>x.v!=="safe"&&x.c).forEach(x=>c[x.c]=(c[x.c]||0)+1); const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0].replace(/_/g," ")+" ("+e[1]+")");
+    $("famTop").textContent=w.length?(top.length?"Most common: "+top.join(", ")+".":"Nothing suspicious this week."):"No checks yet.";
+  }
+  const summaryText=()=>{ const w=hist().filter(x=>Date.now()-x.t<7*864e5); const sc=w.filter(x=>x.v==="scam").length, su=w.filter(x=>x.v==="suspicious").length;
+    return "🛡️ SurakshaSathi weekly summary: this week I checked "+w.length+" messages/links. "+sc+" looked like scams and "+su+" were suspicious. Stay careful: never share OTP or PIN. If money is lost, call 1930."; };
+  if($("famAdd")){
+    $("famAdd").addEventListener("click",()=>{ const n=phone($("famNum").value), name=$("famName").value.trim().slice(0,30)||"Family"; const a=rels();
+      if(!n){ $("famAlertNote").textContent="Enter a valid 10-digit WhatsApp number."; return; } if(a.length>=3){ $("famAlertNote").textContent="You can add up to 3 relatives."; return; }
+      a.push({name,num:n}); LS("ss_family",a); $("famName").value=""; $("famNum").value=""; $("famAlertNote").textContent=""; renderList(); });
+    $("famAlert").addEventListener("click",()=>sendTo(rels(),alertText(),$("famAlertNote")));
+    $("famSend").addEventListener("click",()=>{ const a=rels(); if(!a.length){ $("famAlertNote").textContent="Add a relative first."; return; } window.open(wa(a[0].num,summaryText()),"_blank","noopener"); });
+    $("famElder").addEventListener("click",()=>openElder());
+    renderList(); renderSummary();
+  }
+  // ---- ask my family button on scam results
+  function addAsk(){
+    const res=$("ckRes"); if(!res||!last||last.verdict==="safe"||res.querySelector(".askfam")) return;
+    const b=document.createElement("button"); b.type="button"; b.className="fam-btn askfam"; b.textContent="👨‍👩‍👧 Ask my family";
+    b.addEventListener("click",()=>{ const r=rels(); const t="I got this message. Is it real? Please tell me before I do anything:\n\n\""+last.text.slice(0,500)+"\""; window.open(wa(r[0]?r[0].num:"",t),"_blank","noopener"); });
+    res.append(b);
+  }
+  const res=$("ckRes"); if(res) new MutationObserver(()=>addAsk()).observe(res,{childList:true});
+  // ---- elder mode
+  const T={hi:{title:"सुरक्षा साथी",speak:"बोलकर जाँचें",check:"मैसेज जाँचें",help:"पैसे चले गए? 1930 पर कॉल करें",fam:"परिवार को कॉल करें",ph:"यहाँ मैसेज लिखें या चिपकाएं",
+      scam:"सावधान! यह धोखा लगता है। कोई पैसे न भेजें, ओटीपी न बताएं और लिंक न खोलें। घर वालों से पूछें।",suspicious:"यह थोड़ा संदिग्ध लगता है। कुछ भी करने से पहले किसी अपने से पूछ लें।",safe:"इसमें कोई खतरा नहीं दिखा। फिर भी ओटीपी कभी किसी को न बताएं।",empty:"पहले मैसेज बोलें या लिखें।",listen:"सुन रहा हूँ…",nofam:"पहले परिवार का नंबर जोड़ें।",bcp:"hi-IN"},
+    pa:{title:"ਸੁਰੱਖਿਆ ਸਾਥੀ",speak:"ਬੋਲ ਕੇ ਜਾਂਚੋ",check:"ਮੈਸੇਜ ਜਾਂਚੋ",help:"ਪੈਸੇ ਚਲੇ ਗਏ? 1930 'ਤੇ ਕਾਲ ਕਰੋ",fam:"ਪਰਿਵਾਰ ਨੂੰ ਕਾਲ ਕਰੋ",ph:"ਇੱਥੇ ਮੈਸੇਜ ਲਿਖੋ ਜਾਂ ਪੇਸਟ ਕਰੋ",
+      scam:"ਸਾਵਧਾਨ! ਇਹ ਧੋਖਾ ਲੱਗਦਾ ਹੈ। ਪੈਸੇ ਨਾ ਭੇਜੋ, ਓਟੀਪੀ ਨਾ ਦੱਸੋ ਅਤੇ ਲਿੰਕ ਨਾ ਖੋਲ੍ਹੋ। ਘਰ ਵਾਲਿਆਂ ਤੋਂ ਪੁੱਛੋ।",suspicious:"ਇਹ ਥੋੜ੍ਹਾ ਸ਼ੱਕੀ ਲੱਗਦਾ ਹੈ। ਕੁਝ ਵੀ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਕਿਸੇ ਆਪਣੇ ਤੋਂ ਪੁੱਛੋ।",safe:"ਇਸ ਵਿੱਚ ਕੋਈ ਖ਼ਤਰਾ ਨਹੀਂ ਦਿਸਿਆ। ਫਿਰ ਵੀ ਓਟੀਪੀ ਕਦੇ ਕਿਸੇ ਨੂੰ ਨਾ ਦੱਸੋ।",empty:"ਪਹਿਲਾਂ ਮੈਸੇਜ ਬੋਲੋ ਜਾਂ ਲਿਖੋ।",listen:"ਸੁਣ ਰਿਹਾ ਹਾਂ…",nofam:"ਪਹਿਲਾਂ ਪਰਿਵਾਰ ਦਾ ਨੰਬਰ ਜੋੜੋ।",bcp:"pa-IN"},
+    en:{title:"SurakshaSathi",speak:"Speak to check",check:"Check message",help:"Lost money? Call 1930",fam:"Call my family",ph:"Type or paste the message here",
+      scam:"Careful! This looks like a scam. Do not send money, do not share the OTP and do not open the link. Ask your family.",suspicious:"This looks a bit suspicious. Ask someone you trust before doing anything.",safe:"No danger found. Still, never tell anyone your OTP.",empty:"Please speak or type a message first.",listen:"Listening…",nofam:"Add a family number first.",bcp:"en-IN"}};
+  let L="hi"; try{ L=localStorage.getItem("ss_el_lang")||"hi"; }catch(e){}
+  const el=$("elder"); if(!el) return;
+  function say(t){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang=T[L].bcp; u.rate=.9; speechSynthesis.speak(u);}catch(e){} }
+  function paint(){ const t=T[L]; $("elTitle").textContent=t.title; $("elSpeakT").textContent=t.speak; $("elCheckT").textContent=t.check; $("elHelpT").textContent=t.help; $("elFamT").textContent=t.fam; $("elTxt").placeholder=t.ph;
+    const f=rels()[0]; $("elFam").href=f?"tel:+"+f.num:"#"; el.querySelectorAll(".el-langs [data-l]").forEach(b=>b.style.background=b.dataset.l===L?"#dbeafe":"#fff"); }
+  function show(c,msg){ const r=$("elRes"); r.className="el-res "+c; r.textContent=msg; say(msg); }
+  async function check(){
+    const text=$("elTxt").value.trim(); if(!text) return show("info",T[L].empty);
+    $("elCheck").disabled=true;
+    try{ const r=await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,lang:L})}); const j=await r.json(); show(j.verdict==="scam"?"scam":j.verdict==="suspicious"?"suspicious":"safe",T[L][j.verdict==="scam"?"scam":j.verdict==="suspicious"?"suspicious":"safe"]); }
+    catch(e){ show("info","1930"); }
+    $("elCheck").disabled=false;
+  }
+  function speak(){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR){ $("elTxt").focus(); return; }
+    const r=new SR(); r.lang=T[L].bcp; r.interimResults=false; $("elSpeakT").textContent=T[L].listen;
+    r.onresult=e=>{ $("elTxt").value=e.results[0][0].transcript; check(); }; r.onend=()=>{ $("elSpeakT").textContent=T[L].speak; }; r.onerror=()=>{ $("elSpeakT").textContent=T[L].speak; };
+    try{ r.start(); }catch(e){}
+  }
+  window.openElder=function(){ paint(); el.classList.add("open"); document.body.style.overflow="hidden"; };
+  function close(){ el.classList.remove("open"); document.body.style.overflow=""; try{speechSynthesis.cancel();}catch(e){} }
+  $("elSpeak").addEventListener("click",speak); $("elCheck").addEventListener("click",check); $("elClose").addEventListener("click",close);
+  $("elFam").addEventListener("click",e=>{ if(!rels()[0]){ e.preventDefault(); show("info",T[L].nofam); } });
+  el.querySelectorAll(".el-langs [data-l]").forEach(b=>b.addEventListener("click",()=>{ L=b.dataset.l; try{localStorage.setItem("ss_el_lang",L);}catch(e){} paint(); }));
+  try{ if(new URLSearchParams(location.search).get("elder")){ openElder(); } }catch(e){}
 })();
 </script>
 </body>
