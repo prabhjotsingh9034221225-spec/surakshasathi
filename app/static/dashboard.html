@@ -850,15 +850,6 @@ body.focus-view main>*:not(.fv-keep){display:none!important}
 body.focus-view nav.jump{display:none}
 .fv-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 8px}
 .fv-bar a{display:inline-block;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:8px 16px;font-weight:700;text-decoration:none;background:rgba(255,255,255,.7)}
-.launch{margin:28px 0 8px}
-.launch h2{font-size:24px;margin:0 0 4px}.launch>p{margin:0 0 14px;color:var(--text2)}
-.launch-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-@media(max-width:1000px){.launch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.launch-grid{grid-template-columns:1fr}}
-.launch-grid .act{padding:18px}
-.launch-grid .act b{font-size:16px}.launch-grid .act span:last-child{font-size:13.5px;color:var(--text2);line-height:1.4}
-body:not(.focus-view) nav.jump{display:none}
-body:not(.focus-view) main>.home-hide{display:none!important}
 .live-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:860px){.live-grid{grid-template-columns:1fr}}
 .live-grid .feed{max-height:380px;overflow:auto}
@@ -1032,7 +1023,7 @@ html.hc .hangup{background:#000}
       <p class="hero-sub" data-i18n="h_sub">Forward any suspicious message, link or call to SurakshaSathi. It tells you in Hindi, Punjabi or English whether it’s a scam, and why. Built for elderly and first-time internet users.</p>
       <div class="hero-cta">
         <a class="lp-btn lp-primary" href="#checkCard" data-i18n="h_cta1">Check a message now ↗</a>
-        <a class="lp-btn lp-ghost" href="/?only=g-map" target="_blank" rel="noopener" data-i18n="h_cta2">See the scam map</a>
+        <a class="lp-btn lp-ghost" href="#map" data-i18n="h_cta2">See the scam map</a>
       </div>
       <div class="hero-trust" data-i18n="h_trust">🔒 Never asks for your OTP or PIN. Report fraud on 1930.</div>
     </div>
@@ -1196,27 +1187,6 @@ html.hc .hangup{background:#000}
       <div class="lc-status" id="lcStatus" role="status" aria-live="polite">Not listening. Tap Start, or play the sample call to see how it works.</div>
       <div class="lc-transcript" id="lcText" aria-label="What we heard"></div>
       <p class="ck-hint" id="lcPrivacy" style="margin:10px 0 0">Your browser turns speech into text (Chrome may use Google's servers for this). Only that text comes to us, it is checked and not stored.</p>
-    </div>
-  </section>
-
-
-  <section class="launch fv-home" id="launcher" aria-labelledby="lnTitle">
-    <h2 id="lnTitle">Explore SurakshaSathi</h2>
-    <p>Each tool opens in its own tab, so you only see what you need.</p>
-    <div class="launch-grid">
-      <a class="act" href="/?only=liveCall" target="_blank" rel="noopener"><span class="act-ico">📞</span><b>Live Call Shield</b><span>Listen to a suspicious call and get told when to hang up.</span></a>
-      <a class="act" href="/?only=g-help" target="_blank" rel="noopener"><span class="act-ico">💸</span><b>I already lost money</b><span>Step-by-step help for the first hour, with ready-made letters.</span></a>
-      <a class="act" href="/?only=g-tools" target="_blank" rel="noopener"><span class="act-ico">🧰</span><b>Protection tools</b><span>QR safety check, family safe word and India helplines.</span></a>
-      <a class="act" href="/?only=g-train" target="_blank" rel="noopener"><span class="act-ico">🎯</span><b>Practice and alerts</b><span>Scam drill and warnings for your district.</span></a>
-      <a class="act" href="/?only=channelCard" target="_blank" rel="noopener"><span class="act-ico">📢</span><b>WhatsApp Channel</b><span>Join for daily alerts and top scams.</span></a>
-      <a class="act" href="/?only=g-map" target="_blank" rel="noopener"><span class="act-ico">🗺️</span><b>Scam map</b><span>Where scams are being reported near you.</span></a>
-      <a class="act" href="/?only=g-live" target="_blank" rel="noopener"><span class="act-ico">📡</span><b>Live reports</b><span>What people are reporting right now.</span></a>
-      <a class="act" href="/?only=g-district" target="_blank" rel="noopener"><span class="act-ico">📍</span><b>Top scams by district</b><span>Most common scams in each district.</span></a>
-      <a class="act" href="/?only=intel" target="_blank" rel="noopener"><span class="act-ico">📈</span><b>Trends and outbreaks</b><span>Rising scams, scammer rings and forecasts.</span></a>
-      <a class="act" href="/?only=how" target="_blank" rel="noopener"><span class="act-ico">🧭</span><b>How it works</b><span>What happens when you send a message.</span></a>
-      <a class="act" href="/?only=languages" target="_blank" rel="noopener"><span class="act-ico">🗣️</span><b>Languages</b><span>Hindi, Punjabi and English.</span></a>
-      <a class="act" href="/?only=scams" target="_blank" rel="noopener"><span class="act-ico">🚨</span><b>Scams we catch</b><span>The scam types SurakshaSathi knows.</span></a>
-      <a class="act" href="/?only=g-demo" target="_blank" rel="noopener"><span class="act-ico">💬</span><b>WhatsApp demo</b><span>Try the bot without sending a real message.</span></a>
     </div>
   </section>
 
@@ -2747,14 +2717,6 @@ setInterval(refreshDistrictScams, 30000);
   bar.append(back, close); main.prepend(bar);
   try { document.title = (el.querySelector("h2,h3,.card-title,h4") || {}).textContent + " · SurakshaSathi"; } catch (e) {}
   window.scrollTo(0, 0);
-})();
-
-(function(){
-  const main=document.querySelector("main"); if(!main) return;
-  let focus=false; try{focus=!!new URLSearchParams(location.search).get("only");}catch(e){}
-  if(focus) return;
-  const keepIds=["g-check","checkCard","launcher"];
-  [...main.children].forEach(c=>{ if(c.classList.contains("hero")||c.classList.contains("tiles")||keepIds.includes(c.id)) return; c.classList.add("home-hide"); });
 })();
 </script>
 </body>
