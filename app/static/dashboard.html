@@ -674,7 +674,7 @@
 .ck-sec ul,.ck-sec ol{margin:0;padding-left:20px;line-height:1.6}
 .ck-quote{font-size:14px;background:rgba(37,99,235,.07);padding:10px 12px;border-radius:10px;white-space:pre-wrap;max-height:120px;overflow:auto}
 .ck-rep a{color:var(--accent);font-weight:600}
-.ck-call{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px;margin:4px 8px 8px 0}
+.ck-call,.ck-sec a.ck-call{display:inline-block;background:var(--accent);color:#fff !important;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px;margin:4px 8px 8px 0}
 .ck-samples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--text2)}
 .ck-chip{border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
 .ck-chip:hover{background:rgba(37,99,235,.08)}
@@ -835,6 +835,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 /* ── Map full width + live reports / top scams section ── */
 .map-single{display:block}
 .map-single #map{height:460px}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.ds-card{border:1px solid var(--line,#dbe4f5);border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.6)}
+.ds-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.ds-head b{font-size:16px}.ds-head span{font-size:12px;opacity:.7;white-space:nowrap}
+.ds-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:13px;margin-top:8px}
+.ds-bar{grid-column:1/-1;height:6px;border-radius:99px;background:rgba(37,99,235,.12);overflow:hidden}
+.ds-bar i{display:block;height:100%;border-radius:99px;background:#2563eb}
+.ds-card:first-child .ds-bar i{background:#c62828}
 .live-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:860px){.live-grid{grid-template-columns:1fr}}
 .live-grid .feed{max-height:380px;overflow:auto}
@@ -1335,6 +1343,14 @@ html.hc .hangup{background:#000}
       </div>
   </section>
 
+  <section class="card" id="districtScams" style="margin-top:16px">
+    <div class="card-header"><span class="card-title" data-i18n="ds_h">Top scams by district</span></div>
+    <div class="card-body">
+      <p class="map-note" style="margin:0 0 12px" data-i18n="ds_p">The most reported scam types in each district over the last 30 days. Districts with very few reports are hidden to protect privacy.</p>
+      <div class="ds-grid" id="dsGrid"><div class="feed-empty">No data yet.</div></div>
+    </div>
+  </section>
+
   <section class="card" id="intel">
     <div class="card-header" style="padding:24px 24px 0;">
       <span class="card-title">Scam trends and early warnings</span>
@@ -1597,6 +1613,28 @@ async function refresh() {
         document.createTextNode(h.count + " reports · " + label(h.top_category)));
       c.bindTooltip(tip);
     });
+
+    // Top scams by district
+    try {
+      const ds = await getJSON("/api/district-scams"); const g = $("dsGrid"); g.replaceChildren();
+      if (!ds.length) { const d = document.createElement("div"); d.className = "feed-empty"; d.textContent = "No district has enough reports yet."; g.append(d); }
+      ds.forEach(d => {
+        const card = document.createElement("div"); card.className = "ds-card";
+        const head = document.createElement("div"); head.className = "ds-head";
+        const nm = document.createElement("b"); nm.textContent = d.district + (d.state ? ", " + d.state : "");
+        const tot = document.createElement("span"); tot.textContent = d.count + " reports";
+        head.append(nm, tot); card.append(head);
+        const top = Math.max(1, d.scams[0] ? d.scams[0].count : 1);
+        d.scams.forEach(x => {
+          const row = document.createElement("div"); row.className = "ds-row";
+          const l = document.createElement("span"); l.textContent = label(x.category);
+          const n = document.createElement("span"); n.textContent = x.count;
+          const bar = document.createElement("div"); bar.className = "ds-bar"; const f = document.createElement("i"); f.style.width = Math.round(x.count / top * 100) + "%"; bar.append(f);
+          row.append(l, n, bar); card.append(row);
+        });
+        g.append(card);
+      });
+    } catch (e) {}
 
     // Feed
     const feed = $("feed"); feed.replaceChildren();
@@ -2205,6 +2243,7 @@ setInterval(refreshDistrictScams, 30000);
       "g-check_h":"कुछ संदिग्ध जाँचें", "g-check_p":"इसे डालें, अपलोड करें या नमूना चुनें। हम बताएँगे कि यह सुरक्षित है, संदिग्ध है या स्कैम, और आगे क्या करें।",
       "g-help_h":"पैसे चले गए? अभी कदम उठाएँ", "g-help_p":"अगर आपने पैसे भेज दिए या OTP बता दिया, तो ये कदम क्रम से उठाएँ। पहला घंटा सबसे ज़रूरी है।",
       "g-learn_h":"जानकार रहें", "g-learn_p":"इस सप्ताह की चेतावनियाँ, स्कैम की रिपोर्ट कहाँ हो रही हैं और रुझान कैसे बदल रहे हैं।",
+      "ds_h":"ज़िले के हिसाब से टॉप स्कैम", "ds_p":"पिछले 30 दिनों में हर ज़िले में सबसे ज़्यादा रिपोर्ट हुए स्कैम। बहुत कम रिपोर्ट वाले ज़िले निजता के लिए छिपाए गए हैं।",
       "g-live_h":"ताज़ा रिपोर्ट और सबसे आम स्कैम", "g-live_p":"लोग अभी क्या रिपोर्ट कर रहे हैं और कौन से स्कैम सबसे ज़्यादा हैं।",
       "g-about_h":"SurakshaSathi के बारे में", "g-about_p":"यह कैसे काम करता है, हम कौन सी भाषाएँ बोलते हैं और कौन से स्कैम पकड़ते हैं।",
       "g-demo_h":"WhatsApp डेमो आज़माएँ", "g-demo_p":"देखें कि संदिग्ध संदेश पर WhatsApp बॉट कैसे जवाब देता है।",
@@ -2222,6 +2261,7 @@ setInterval(refreshDistrictScams, 30000);
       "g-check_h":"ਕੁਝ ਸ਼ੱਕੀ ਜਾਂਚੋ", "g-check_p":"ਇਸਨੂੰ ਪਾਓ, ਅੱਪਲੋਡ ਕਰੋ ਜਾਂ ਨਮੂਨਾ ਚੁਣੋ। ਅਸੀਂ ਦੱਸਾਂਗੇ ਕਿ ਇਹ ਸੁਰੱਖਿਅਤ ਹੈ, ਸ਼ੱਕੀ ਹੈ ਜਾਂ ਸਕੈਮ, ਅਤੇ ਅੱਗੇ ਕੀ ਕਰਨਾ ਹੈ।",
       "g-help_h":"ਪੈਸੇ ਚਲੇ ਗਏ? ਹੁਣੇ ਕਦਮ ਚੁੱਕੋ", "g-help_p":"ਜੇ ਤੁਸੀਂ ਪੈਸੇ ਭੇਜ ਦਿੱਤੇ ਜਾਂ OTP ਦੱਸ ਦਿੱਤਾ, ਤਾਂ ਇਹ ਕਦਮ ਕ੍ਰਮ ਨਾਲ ਚੁੱਕੋ। ਪਹਿਲਾ ਘੰਟਾ ਸਭ ਤੋਂ ਜ਼ਰੂਰੀ ਹੈ।",
       "g-learn_h":"ਜਾਣਕਾਰ ਰਹੋ", "g-learn_p":"ਇਸ ਹਫ਼ਤੇ ਦੀਆਂ ਚੇਤਾਵਨੀਆਂ, ਸਕੈਮ ਦੀਆਂ ਰਿਪੋਰਟਾਂ ਕਿੱਥੇ ਹੋ ਰਹੀਆਂ ਹਨ ਅਤੇ ਰੁਝਾਨ ਕਿਵੇਂ ਬਦਲ ਰਹੇ ਹਨ।",
+      "ds_h":"ਜ਼ਿਲ੍ਹੇ ਅਨੁਸਾਰ ਟੌਪ ਸਕੈਮ", "ds_p":"ਪਿਛਲੇ 30 ਦਿਨਾਂ ਵਿੱਚ ਹਰ ਜ਼ਿਲ੍ਹੇ ਵਿੱਚ ਸਭ ਤੋਂ ਵੱਧ ਰਿਪੋਰਟ ਹੋਏ ਸਕੈਮ। ਬਹੁਤ ਘੱਟ ਰਿਪੋਰਟਾਂ ਵਾਲੇ ਜ਼ਿਲ੍ਹੇ ਨਿੱਜਤਾ ਲਈ ਲੁਕਾਏ ਗਏ ਹਨ।",
       "g-live_h":"ਤਾਜ਼ਾ ਰਿਪੋਰਟਾਂ ਅਤੇ ਸਭ ਤੋਂ ਆਮ ਸਕੈਮ", "g-live_p":"ਲੋਕ ਹੁਣ ਕੀ ਰਿਪੋਰਟ ਕਰ ਰਹੇ ਹਨ ਅਤੇ ਕਿਹੜੇ ਸਕੈਮ ਸਭ ਤੋਂ ਵੱਧ ਹਨ।",
       "g-about_h":"SurakshaSathi ਬਾਰੇ", "g-about_p":"ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ, ਅਸੀਂ ਕਿਹੜੀਆਂ ਭਾਸ਼ਾਵਾਂ ਬੋਲਦੇ ਹਾਂ ਅਤੇ ਕਿਹੜੇ ਸਕੈਮ ਫੜਦੇ ਹਾਂ।",
       "g-demo_h":"WhatsApp ਡੈਮੋ ਅਜ਼ਮਾਓ", "g-demo_p":"ਵੇਖੋ ਕਿ ਸ਼ੱਕੀ ਸੁਨੇਹੇ ‘ਤੇ WhatsApp ਬੋਟ ਕਿਵੇਂ ਜਵਾਬ ਦਿੰਦਾ ਹੈ।",
