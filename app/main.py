@@ -176,8 +176,21 @@ class ChatTurn(BaseModel):
 
 
 class ChatIn(BaseModel):
-    messages: list[ChatTurn] = Field(min_length=1, max_length=12)
+    messages: list[ChatTurn] = Field(min_length=1, max_length=20)
     lang: str | None = Field(default=None, pattern="^(en|hi|pa)$")
+
+
+@app.post("/api/chat/stream")
+def api_chat_stream(body: ChatIn, request: Request):
+    rate_limit(request, limit=15)
+    from fastapi.responses import StreamingResponse
+
+    from . import chat
+
+    msgs = [m.model_dump() for m in body.messages]
+    if msgs[-1]["role"] != "user":
+        raise HTTPException(422, "last message must be from the user")
+    return StreamingResponse(chat.stream(msgs, body.lang), media_type="text/plain; charset=utf-8", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
 
 @app.post("/api/chat")

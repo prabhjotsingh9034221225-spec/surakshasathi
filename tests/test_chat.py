@@ -22,3 +22,10 @@ def test_scam_message_flagged_and_language(monkeypatch):
 def test_off_topic_gets_default(monkeypatch):
     _off(monkeypatch)
     assert "1930" in chat.reply([{"role": "user", "content": "hello"}])["reply"]
+
+
+def test_stream_falls_back_and_scrub(monkeypatch):
+    _off(monkeypatch)
+    assert "1930" in "".join(chat.stream([{"role": "user", "content": "I lost money"}]))
+    t = chat._scrub("call 9876543210 or pay me@okbank, otp 482913")
+    assert "9876543210" not in t and "me@okbank" not in t and "482913" not in t
