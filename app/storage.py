@@ -228,6 +228,43 @@ def first_time_seen(message_id: str) -> bool:
             return False
 
 
+def district_scams(since_days: int = 30, top_districts: int = 20, top_cats: int = 5) -> list[dict[str, Any]]:
+    """Return top scam categories per district, sorted by total scam count descending."""
+    cutoff = time.time() - since_days * 86400
+    with connect() as c:
+        districts = c.execute(
+            """
+            SELECT district, COUNT(*) as total
+            FROM reports
+            WHERE ts>=? AND verdict!='safe' AND district IS NOT NULL
+            GROUP BY district
+            ORDER BY total DESC
+            LIMIT ?
+            """,
+            (cutoff, top_districts),
+        ).fetchall()
+
+        result = []
+        for d in districts:
+            cats = c.execute(
+                """
+                SELECT category, COUNT(*) as cnt
+                FROM reports
+                WHERE ts>=? AND district=? AND verdict!='safe'
+                GROUP BY category
+                ORDER BY cnt DESC
+                LIMIT ?
+                """,
+                (cutoff, d["district"], top_cats),
+            ).fetchall()
+            result.append({
+                "district": d["district"],
+                "total": d["total"],
+                "top_scams": [{"category": r["category"], "count": r["cnt"]} for r in cats],
+            })
+    return result
+
+
 def clear_all() -> None:
     with connect() as c:
         c.executescript("DELETE FROM reports; DELETE FROM indicators; DELETE FROM users; DELETE FROM seen_messages;")

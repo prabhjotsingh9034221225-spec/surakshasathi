@@ -584,6 +584,59 @@
   footer a { color: var(--text2); text-decoration: none; }
   footer a:hover { color: var(--text); }
 
+  /* ── District Scam Section ──────────────────────────────────────────*/
+  .district-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 20px 24px 0;
+  }
+  .district-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+    padding: 16px 24px 24px;
+  }
+  .district-card {
+    background: var(--bg);
+    border: 0.5px solid var(--card-border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .district-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .district-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+  .district-name { font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: -0.2px; }
+  .district-state { font-size: 11px; color: var(--text3); font-weight: 400; margin-top: 2px; }
+  .district-total {
+    font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+    background: rgba(255,59,48,0.10); color: var(--scam); white-space: nowrap; flex-shrink: 0;
+  }
+  .district-scam-list { display: flex; flex-direction: column; gap: 7px; }
+  .district-scam-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; font-size: 13px; }
+  .district-scam-name { color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .district-scam-bar-wrap { display: flex; align-items: center; gap: 6px; }
+  .district-scam-mini-bar { width: 60px; height: 5px; background: var(--separator); border-radius: 999px; overflow: hidden; }
+  .district-scam-mini-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ff3b30, #ff9500); transition: width 0.5s ease; }
+  .district-scam-count { font-size: 12px; font-weight: 600; color: var(--text); min-width: 20px; text-align: right; }
+  .district-rank-badge {
+    display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center;
+    border-radius: 50%; font-size: 11px; font-weight: 700; margin-right: 6px; flex-shrink: 0;
+  }
+  .rank-1 { background: rgba(255,215,0,0.25); color: #b8860b; }
+  .rank-2 { background: rgba(192,192,192,0.25); color: #808080; }
+  .rank-3 { background: rgba(205,127,50,0.20); color: #8B4513; }
+  .rank-other { background: var(--separator); color: var(--text2); }
+  .district-days-label { font-size: 12px; color: var(--text3); padding: 4px 24px 0; }
+
   /* ── Animations ─────────────────────────────────────────────────────*/
   @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(16px); }
@@ -1321,6 +1374,44 @@ html.hc .hangup{background:#000}
 
   <div class="grp" id="g-demo"><span class="grp-num">5</span><div><h2 data-i18n="g-demo_h">Try the WhatsApp demo</h2><p data-i18n="g-demo_p">See how the WhatsApp bot replies to a suspicious message.</p></div></div>
 
+  <!-- District-wise Top Scams -->
+  <section class="card" id="districtScamSection" aria-label="Top scams by district">
+    <div class="district-section-header">
+      <span class="card-title">🗺️ Top scams by district</span>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <label for="districtDaysFilter" style="font-size:13px;color:var(--text2);font-weight:500;">Period:</label>
+        <select id="districtDaysFilter" style="width:auto;min-width:110px;font-size:13px;padding:6px 28px 6px 10px;">
+          <option value="7">Last 7 days</option>
+          <option value="30" selected>Last 30 days</option>
+          <option value="90">Last 90 days</option>
+          <option value="365">Last year</option>
+        </select>
+        <label for="districtStateFilter" style="font-size:13px;color:var(--text2);font-weight:500;">State:</label>
+        <select id="districtStateFilter" style="width:auto;min-width:120px;font-size:13px;padding:6px 28px 6px 10px;">
+          <option value="">All states</option>
+          <option value="Punjab">Punjab</option>
+          <option value="Haryana">Haryana</option>
+          <option value="Chandigarh">Chandigarh</option>
+          <option value="Delhi">Delhi</option>
+          <option value="Rajasthan">Rajasthan</option>
+          <option value="Uttar Pradesh">Uttar Pradesh</option>
+          <option value="Bihar">Bihar</option>
+          <option value="Madhya Pradesh">Madhya Pradesh</option>
+          <option value="Gujarat">Gujarat</option>
+          <option value="Maharashtra">Maharashtra</option>
+          <option value="Telangana">Telangana</option>
+          <option value="Karnataka">Karnataka</option>
+          <option value="Tamil Nadu">Tamil Nadu</option>
+          <option value="West Bengal">West Bengal</option>
+        </select>
+      </div>
+    </div>
+    <p class="district-days-label" id="districtDaysLabel">Showing top scam types reported in each district over the last 30 days.</p>
+    <div class="district-grid" id="districtGrid">
+      <div style="text-align:center;padding:32px;color:var(--text3);font-size:14px;">Loading district data…</div>
+    </div>
+  </section>
+
   <section class="card" id="simCard">
     <div class="card-header" style="padding:24px 24px 0;">
       <span class="card-title">Try it — simulate a WhatsApp message</span>
@@ -1612,9 +1703,105 @@ $("simBtn").onclick = async () => {
   }
 };
 
+// ── District Scam List ───────────────────────────────────────────────
+const DISTRICT_STATES = {
+  "Amritsar":"Punjab","Barnala":"Punjab","Bathinda":"Punjab","Faridkot":"Punjab",
+  "Fatehgarh Sahib":"Punjab","Fazilka":"Punjab","Ferozepur":"Punjab","Gurdaspur":"Punjab",
+  "Hoshiarpur":"Punjab","Jalandhar":"Punjab","Kapurthala":"Punjab","Ludhiana":"Punjab",
+  "Mansa":"Punjab","Moga":"Punjab","Mohali":"Punjab","Muktsar":"Punjab",
+  "Pathankot":"Punjab","Patiala":"Punjab","Rupnagar":"Punjab","Sangrur":"Punjab",
+  "Nawanshahr":"Punjab","Tarn Taran":"Punjab",
+  "Ambala":"Haryana","Bhiwani":"Haryana","Charkhi Dadri":"Haryana","Faridabad":"Haryana",
+  "Fatehabad":"Haryana","Gurugram":"Haryana","Hisar":"Haryana","Jhajjar":"Haryana",
+  "Jind":"Haryana","Kaithal":"Haryana","Karnal":"Haryana","Kurukshetra":"Haryana",
+  "Mahendragarh":"Haryana","Nuh":"Haryana","Palwal":"Haryana","Panchkula":"Haryana",
+  "Panipat":"Haryana","Rewari":"Haryana","Rohtak":"Haryana","Sirsa":"Haryana",
+  "Sonipat":"Haryana","Yamunanagar":"Haryana",
+  "Chandigarh":"Chandigarh","Delhi":"Delhi","Jaipur":"Rajasthan",
+  "Lucknow":"Uttar Pradesh","Varanasi":"Uttar Pradesh","Patna":"Bihar",
+  "Bhopal":"Madhya Pradesh","Ahmedabad":"Gujarat","Mumbai":"Maharashtra",
+  "Pune":"Maharashtra","Hyderabad":"Telangana","Bengaluru":"Karnataka",
+  "Chennai":"Tamil Nadu","Kolkata":"West Bengal"
+};
+const RANK_ICONS = ["🥇","🥈","🥉"];
+let _districtData = [];
+
+async function refreshDistrictScams() {
+  const days = document.getElementById("districtDaysFilter").value || 30;
+  try {
+    _districtData = await getJSON(`/api/district-scams?days=${days}&top_districts=50&top_cats=5`);
+    renderDistrictGrid(document.getElementById("districtStateFilter").value);
+    const dLabel = document.getElementById("districtDaysLabel");
+    const daysNum = parseInt(days);
+    if (dLabel) dLabel.textContent = `Showing top scam types reported in each district over the last ${daysNum === 365 ? "year" : daysNum + " days"}.`;
+  } catch(e) { console.error("district-scams:", e); }
+}
+
+function renderDistrictGrid(stateFilter) {
+  const grid = document.getElementById("districtGrid");
+  if (!grid) return;
+  const filtered = stateFilter
+    ? _districtData.filter(d => (DISTRICT_STATES[d.district] || "") === stateFilter)
+    : _districtData;
+  grid.replaceChildren();
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.style.cssText = "text-align:center;padding:32px;color:var(--text3);font-size:14px;";
+    empty.textContent = stateFilter ? `No reports for ${stateFilter} in this period.` : "No district data yet — seed some demo data or receive real reports.";
+    grid.append(empty); return;
+  }
+  filtered.forEach((d, idx) => {
+    const state = DISTRICT_STATES[d.district] || "";
+    const card = document.createElement("div");
+    card.className = "district-card fade-in";
+    // Header
+    const header = document.createElement("div"); header.className = "district-card-header";
+    const nameWrap = document.createElement("div");
+    const rankBadge = document.createElement("span");
+    rankBadge.className = "district-rank-badge " + (idx < 3 ? `rank-${idx+1}` : "rank-other");
+    rankBadge.textContent = idx < 3 ? RANK_ICONS[idx] : (idx + 1);
+    const topRow = document.createElement("div"); topRow.style.display = "flex"; topRow.style.alignItems = "center";
+    const nameEl = document.createElement("span"); nameEl.className = "district-name"; nameEl.textContent = d.district;
+    topRow.append(rankBadge, nameEl); nameWrap.append(topRow);
+    if (state) {
+      const stateEl = document.createElement("div"); stateEl.className = "district-state"; stateEl.textContent = state;
+      nameWrap.append(stateEl);
+    }
+    const totalBadge = document.createElement("span"); totalBadge.className = "district-total";
+    totalBadge.textContent = `${d.total} report${d.total !== 1 ? "s" : ""}`;
+    header.append(nameWrap, totalBadge); card.append(header);
+    // Scam list
+    const list = document.createElement("div"); list.className = "district-scam-list";
+    const localMax = Math.max(1, ...d.top_scams.map(s => s.count));
+    if (d.top_scams.length) {
+      d.top_scams.forEach(s => {
+        const row = document.createElement("div"); row.className = "district-scam-row";
+        const name = document.createElement("span"); name.className = "district-scam-name";
+        name.textContent = label(s.category); name.title = label(s.category);
+        const barWrap = document.createElement("div"); barWrap.className = "district-scam-bar-wrap";
+        const miniBar = document.createElement("div"); miniBar.className = "district-scam-mini-bar";
+        const miniFill = document.createElement("div"); miniFill.className = "district-scam-mini-fill";
+        miniFill.style.width = (100 * s.count / localMax) + "%"; miniBar.append(miniFill);
+        const countEl = document.createElement("span"); countEl.className = "district-scam-count"; countEl.textContent = s.count;
+        barWrap.append(miniBar, countEl); row.append(name, barWrap); list.append(row);
+      });
+    } else {
+      const noData = document.createElement("div");
+      noData.style.cssText = "font-size:13px;color:var(--text3);text-align:center;padding:8px 0;";
+      noData.textContent = "No scam data"; list.append(noData);
+    }
+    card.append(list); grid.append(card);
+  });
+}
+
+document.getElementById("districtDaysFilter").addEventListener("change", refreshDistrictScams);
+document.getElementById("districtStateFilter").addEventListener("change", () => renderDistrictGrid(document.getElementById("districtStateFilter").value));
+
 // ── Init ──────────────────────────────────────────────────────────────
 refresh();
+refreshDistrictScams();
 setInterval(refresh, 4000);
+setInterval(refreshDistrictScams, 30000);
 
 // ── Detect my location ────────────────────────────────────────────────
 (function () {

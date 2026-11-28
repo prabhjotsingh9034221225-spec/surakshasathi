@@ -467,6 +467,16 @@ def api_recent(limit: int = Query(15, ge=1, le=50)) -> list[dict]:
     return storage.recent_reports(limit)
 
 
+@app.get("/api/district-scams")
+def api_district_scams(
+    days: int = Query(30, ge=1, le=365),
+    top_districts: int = Query(20, ge=1, le=50),
+    top_cats: int = Query(5, ge=1, le=10),
+) -> list[dict]:
+    """Return top scam categories per district, sorted by total scam count."""
+    return storage.district_scams(since_days=days, top_districts=top_districts, top_cats=top_cats)
+
+
 # ---------------------------------------------------------------- demo (DEMO_MODE=1 only)
 class SimulateIn(BaseModel):
     text: str = Field(min_length=1, max_length=4000)
