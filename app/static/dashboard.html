@@ -859,6 +859,21 @@ body.focus-view nav.jump{display:none}
 .launch-grid .act b{font-size:16px}.launch-grid .act span:last-child{font-size:13.5px;color:var(--text2);line-height:1.4}
 body:not(.focus-view) nav.jump{display:none}
 body:not(.focus-view) main>.home-hide{display:none!important}
+.cb-fab{position:fixed;right:18px;bottom:18px;z-index:60;border:0;border-radius:999px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:14px 20px;box-shadow:0 8px 24px rgba(37,99,235,.4);cursor:pointer}
+.cb-panel{position:fixed;right:18px;bottom:78px;z-index:60;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 110px));display:none;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--bg2,#fff);border:1px solid var(--card-border,#dbe4f5);box-shadow:0 18px 50px rgba(15,23,42,.28)}
+.cb-panel.open{display:flex}
+.cb-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--accent);color:#fff;font-weight:700}
+.cb-head button{background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer}
+.cb-log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.cb-msg{max-width:88%;padding:9px 12px;border-radius:14px;line-height:1.45;font-size:14.5px;white-space:pre-wrap}
+.cb-msg.bot{background:rgba(37,99,235,.09);align-self:flex-start}
+.cb-msg.me{background:var(--accent);color:#fff;align-self:flex-end}
+.cb-note{font-size:11.5px;opacity:.65;padding:0 12px 6px}
+.cb-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+.cb-chips button{border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.cb-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--card-border,#dbe4f5)}
+.cb-form input{flex:1;min-width:0;border:1px solid var(--card-border,#cbd5e1);border-radius:10px;padding:10px;font:inherit;font-size:15px}
+.cb-form button{border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;padding:0 14px;cursor:pointer}
 .live-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:860px){.live-grid{grid-template-columns:1fr}}
 .live-grid .feed{max-height:380px;overflow:auto}
@@ -2755,6 +2770,37 @@ setInterval(refreshDistrictScams, 30000);
   if(focus) return;
   const keepIds=["g-check","checkCard","launcher"];
   [...main.children].forEach(c=>{ if(c.classList.contains("hero")||c.classList.contains("tiles")||keepIds.includes(c.id)) return; c.classList.add("home-hide"); });
+})();
+
+(function(){
+  const fab=document.createElement("button"); fab.className="cb-fab"; fab.type="button"; fab.textContent="💬 Ask Suraksha"; fab.setAttribute("aria-label","Open the scam help chat");
+  const pn=document.createElement("div"); pn.className="cb-panel"; pn.setAttribute("role","dialog"); pn.setAttribute("aria-label","Scam help chat");
+  const head=document.createElement("div"); head.className="cb-head"; const ht=document.createElement("span"); ht.textContent="🛡️ SurakshaSathi helper";
+  const x=document.createElement("button"); x.type="button"; x.textContent="✕"; x.setAttribute("aria-label","Close chat"); head.append(ht,x);
+  const log=document.createElement("div"); log.className="cb-log"; log.setAttribute("aria-live","polite");
+  const chips=document.createElement("div"); chips.className="cb-chips";
+  const note=document.createElement("div"); note.className="cb-note"; note.textContent="Replies can be wrong. In an emergency call 1930. Never share your OTP or PIN here.";
+  const form=document.createElement("form"); form.className="cb-form"; const inp=document.createElement("input"); inp.type="text"; inp.maxLength=1500; inp.placeholder="Ask, or paste a suspicious message… / पूछें…"; inp.setAttribute("aria-label","Your message");
+  const send=document.createElement("button"); send.type="submit"; send.textContent="Send"; form.append(inp,send);
+  pn.append(head,log,chips,note,form); document.body.append(fab,pn);
+  const hist=[];
+  function add(t,who){ const d=document.createElement("div"); d.className="cb-msg "+who; d.textContent=t; log.append(d); log.scrollTop=log.scrollHeight; return d; }
+  add("Namaste! 🙏 I help with scams. Paste a suspicious message or ask a question, in English, हिन्दी or ਪੰਜਾਬੀ.","bot");
+  ["I lost money","Is this KYC message real?","What is digital arrest?","मेरे पैसे कट गए"].forEach(q=>{const b=document.createElement("button"); b.type="button"; b.textContent=q; b.addEventListener("click",()=>ask(q)); chips.append(b);});
+  async function ask(t){
+    t=(t||"").trim(); if(!t) return; chips.style.display="none"; add(t,"me"); hist.push({role:"user",content:t}); inp.value="";
+    const w=add("…","bot"); send.disabled=true;
+    try{
+      const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:hist.slice(-8)})});
+      if(!r.ok) throw new Error(String(r.status)); const j=await r.json();
+      w.textContent=j.reply; hist.push({role:"assistant",content:j.reply});
+    }catch(e){ w.textContent="Sorry, I could not answer right now. Please try again. In an emergency call 1930."; hist.pop(); }
+    send.disabled=false; log.scrollTop=log.scrollHeight;
+  }
+  form.addEventListener("submit",e=>{e.preventDefault(); ask(inp.value);});
+  function toggle(o){ pn.classList.toggle("open",o); fab.style.display=o?"none":""; if(o) setTimeout(()=>inp.focus(),50); }
+  fab.addEventListener("click",()=>toggle(true)); x.addEventListener("click",()=>toggle(false));
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape") toggle(false); });
 })();
 </script>
 </body>

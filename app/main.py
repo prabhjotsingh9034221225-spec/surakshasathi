@@ -170,6 +170,27 @@ def api_analyze(body: AnalyzeIn, request: Request) -> dict:
     return {**a.to_dict(), "explanation": explain.build(a)}
 
 
+class ChatTurn(BaseModel):
+    role: str = Field(pattern="^(user|assistant)$")
+    content: str = Field(min_length=1, max_length=2000)
+
+
+class ChatIn(BaseModel):
+    messages: list[ChatTurn] = Field(min_length=1, max_length=12)
+    lang: str | None = Field(default=None, pattern="^(en|hi|pa)$")
+
+
+@app.post("/api/chat")
+def api_chat(body: ChatIn, request: Request) -> dict:
+    rate_limit(request, limit=15)
+    from . import chat
+
+    msgs = [m.model_dump() for m in body.messages]
+    if msgs[-1]["role"] != "user":
+        raise HTTPException(422, "last message must be from the user")
+    return chat.reply(msgs, body.lang)
+
+
 @app.get("/api/status")
 def api_status() -> dict:
     """Public health summary for monitors and the footer link."""
