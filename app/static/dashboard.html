@@ -2395,9 +2395,82 @@ setInterval(refreshDistrictScams, 30000);
     btns.forEach(b => b.classList.toggle("on", b.dataset.pl === l));
     ["ckLang","simLang"].forEach(id => { const s = document.getElementById(id); if (s && [...s.options].some(o => o.value === l)) s.value = l; });
     store.set("ss_lang", l);
+    if (window.__xl) window.__xl(l);
   }
   btns.forEach(b => b.onclick = () => setLang(b.dataset.pl));
   const saved = store.get("ss_lang"); if (saved && saved !== "en") setLang(saved);
+
+  // full-site translator: every remaining text node + placeholder/aria-label/title
+  (function () {
+    let D = null, lang = "en", busy = false, loading = false;
+    const orig = new WeakMap(), AT = ["placeholder", "aria-label", "title", "alt"];
+    const SKIP = {SCRIPT: 1, STYLE: 1, TEXTAREA: 1, CODE: 1, NOSCRIPT: 1};
+    let toks = [];
+    function prep() {
+      const t = (D.tokens || {})[lang] || {};
+      toks = Object.keys(t).sort((a, b) => b.length - a.length).map(k => [new RegExp("\\b" + k.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&") + "\\b", "g"), t[k]]);
+    }
+    function tr(str) {
+      const m = str.match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2];
+      if (!core) return str;
+      const dict = D[lang] || {};
+      if (dict[core]) return m[1] + dict[core] + m[3];
+      let out = core, changed = false;
+      const R = (D.rx || {})[lang] || {};
+      let r;
+      if ((r = core.match(/^(\d+)\s+reports?$/))) return m[1] + r[1] + " " + R.reports + m[3];
+      if ((r = core.match(/^Risk score\s+(\d+)\s*\/\s*100$/i))) return m[1] + R.risk + " " + r[1] + "/100" + m[3];
+      for (const [re, v] of toks) { const n = out.replace(re, v); if (n !== out) { out = n; changed = true; } }
+      if (changed) out = out.replace(/(\d+)\s+reports?\b/g, "$1 " + R.reports);
+      return changed ? m[1] + out + m[3] : str;
+    }
+    function node(n) {
+      if (n.nodeType === 3) {
+        const p = n.parentNode; if (!p || SKIP[p.nodeName]) return;
+        if (!orig.has(n)) orig.set(n, n.nodeValue);
+        const o = orig.get(n);
+        if (lang === "en") { if (n.nodeValue !== o) n.nodeValue = o; return; }
+        // text already rewritten by us: re-derive from original unless page changed it
+        const cur = n.nodeValue;
+        if (cur !== o && cur !== (n.__t || "")) { orig.set(n, cur); }
+        const src = orig.get(n), t = tr(src);
+        n.__t = t; if (t !== cur) n.nodeValue = t;
+      } else if (n.nodeType === 1) {
+        if (n.nodeName === "SCRIPT" || n.nodeName === "STYLE") return;
+        AT.forEach(a => {
+          if (!n.hasAttribute(a)) return;
+          const k = "data-o-" + a;
+          if (!n.hasAttribute(k)) n.setAttribute(k, n.getAttribute(a));
+          const o = n.getAttribute(k);
+          const v = lang === "en" ? o : tr(o);
+          if (n.getAttribute(a) !== v) n.setAttribute(a, v);
+        });
+        if (n.tagName === "INPUT" && /button|submit/.test(n.type) && n.value) { /* values left as is */ }
+        if (n.nodeName !== "TEXTAREA") n.childNodes.forEach(node);
+      }
+    }
+    function run(root) { busy = true; try { node(root || document.body); } finally { busy = false; } }
+    new MutationObserver(ms => {
+      if (busy || lang === "en" || !D) return;
+      busy = true;
+      try {
+        ms.forEach(m => {
+          if (m.type === "childList") m.addedNodes.forEach(node);
+          else if (m.type === "characterData") node(m.target);
+          else if (m.type === "attributes") node(m.target);
+        });
+      } finally { busy = false; }
+    }).observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: AT});
+    window.__xl = function (l) {
+      lang = l;
+      if (l === "en") { if (D) run(); return; }
+      if (D) { prep(); run(); return; }
+      if (loading) return; loading = true;
+      fetch("/assets/i18n_extra.json").then(r => r.json()).then(j => { D = j; loading = false; if (lang !== "en") { prep(); run(); } }).catch(() => { loading = false; });
+    };
+    window.__xlRun = () => { if (lang !== "en" && D) run(); };
+    if (window.__pageLang && window.__pageLang !== "en") window.__xl(window.__pageLang);
+  })();
 
   // text size
   const root = document.documentElement, LV = [1, 1.15, 1.3, 1.5];
